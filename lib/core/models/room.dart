@@ -214,6 +214,7 @@ class BankEntry {
     this.voteCount = 0,
     this.voters = const [],
     required this.addedAt,
+    this.excluded = false,
   });
 
   /// 문서 ID와 같다.
@@ -229,6 +230,10 @@ class BankEntry {
   final List<String> voters;
   final DateTime addedAt;
 
+  /// 오류 신고 처리로 출제에서 잠시 뺐는지 (재검수 대기·출제 제외).
+  /// 배틀·모의고사·연습 출제에서 빠지고, 수정 완료되면 다시 false. 예전 항목에는 없다(false).
+  final bool excluded;
+
   bool votedBy(String uid) => voters.contains(uid);
 
   factory BankEntry.fromMap(String id, Map<String, dynamic> map) {
@@ -241,6 +246,7 @@ class BankEntry {
       voteCount: readInt(map['voteCount']),
       voters: readStringList(map['voters']),
       addedAt: readDate(map['addedAt']),
+      excluded: map['excluded'] as bool? ?? false,
     );
   }
 
@@ -253,10 +259,12 @@ class BankEntry {
       'voteCount': voteCount,
       'voters': voters,
       'addedAt': writeDate(addedAt),
+      // 기본값(false)은 쓰지 않는다 — 배포된 보안 규칙이 새 필드를 막아도 공유가 깨지지 않게
+      if (excluded) 'excluded': true,
     };
   }
 
-  BankEntry copyWith({int? voteCount, List<String>? voters}) {
+  BankEntry copyWith({int? voteCount, List<String>? voters, bool? excluded}) {
     return BankEntry(
       cardId: cardId,
       addedBy: addedBy,
@@ -265,6 +273,7 @@ class BankEntry {
       voteCount: voteCount ?? this.voteCount,
       voters: voters ?? this.voters,
       addedAt: addedAt,
+      excluded: excluded ?? this.excluded,
     );
   }
 

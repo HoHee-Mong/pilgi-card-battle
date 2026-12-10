@@ -250,10 +250,11 @@ class BattleRepository {
         ? _rematchBlocker(r, uid, count)
         : startBlocker(r, uid, bankCount: count);
     if (rematch && room.status != RoomStatus.finished) return; // 이미 시작됨
-    final picked = await bank.topVoted(
+    // 투표 상위 70% + 하위 30% (출제 제외·미검수 문제 빼고)
+    final picked = await bank.pickQuestions(
       roomId,
       weeks: room.weeks,
-      limit: room.questionCount,
+      count: room.questionCount,
     );
     final blocker = check(room, picked.length);
     if (blocker != null) throw BattleException(blocker);
