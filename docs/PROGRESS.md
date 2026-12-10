@@ -1,0 +1,45 @@
+# 진행 상황 — 장선우 14주차 작업 (2026-12-10 중단 시점)
+
+브랜치: `feat/b-week14` (로컬 커밋만, push·PR 안 함). main 직접 push·merge 금지(사용자 승인 필요).
+
+## 완료 (커밋됨)
+1. **정답·문제 오류 신고** — `lib/features/bank/card_report.dart`, `card_report_sheet.dart`, `bank_screen.dart`(카드 누르면 상세 시트, 신고/처리 표시)
+   - 저장: `rooms/{roomId}/reports/{cardId}_{uid}` (문서 ID 고정 → 중복 신고 방지)
+   - 상태: 신고 접수 / 재검수 대기 / 수정 완료 / 신고 반려 / 출제 제외. 처리는 방장·카드 주인만
+   - 재검수 대기·출제 제외 → `bank.excluded = true`, 수정 완료 → 다시 출제. 신고 접수만으로는 안 빠짐
+2. **투표 편중 방지 출제** — `lib/features/bank/question_picker.dart` (`pickBalanced`, `PickRatio` 70:30 상수)
+   - 배틀: `BankRepository.pickQuestions` 사용(범위 → 출제 제외 → 검수 완료 → 70/30)
+   - 모의고사(양승호 코드 수정 안 함): `topVoted`가 출제 제외만 빼도록 바뀜. 70/30 적용은 양승호가 `pickBalanced`로 바꾸면 됨
+   - 연습 모드: 출제 제외·미검수 제외
+3. **시험 D-day** — `lib/features/room/exam_schedule.dart`, 로비에 "시험 일정" 카드. 기존 `subjects.examDate` 사용(새 컬렉션 없음). D-7 / D-Day / 종료된 시험, 등록·수정·삭제
+4. **오답 복습 1·3·7일** — `lib/features/review/` (rules, repository, screen, card, notify)
+   - 저장: `users/{uid}/reviews/{cardId}`. 풀이 기록(attempts)이 바뀔 때마다 일정 동기화
+   - 맞힘 → 다음 단계, 틀림 → 그날 기준 1일부터 다시. 밀린 복습은 오늘 할 일로
+   - 알림: 웹은 브라우저 알림(앱 열려 있을 때 하루 한 번). Android는 앱 안 카드만(로컬 알림 패키지 미설치)
+   - `pubspec.yaml`에 `web` 패키지 추가 [deps]
+5. 테스트 추가: question_picker, card_report, exam_schedule, review_rules → 전체 227개 통과
+
+## 검사 결과
+- flutter analyze: 문제 없음 / flutter test: 227개 통과 / flutter build web: 성공
+- Android 빌드: 시작했다가 중단함 (미확인)
+- 실제 실행(2창 테스트): 안 함
+
+## 커밋 안 된 것
+- `docs/firestore-rules-week14.md` (보안 규칙 변경안, 배포 안 함), 이 문서
+
+## 남은 일 (다음 순서)
+1. 위 두 문서 커밋, `docs/DATA.md`에 reports·bank.excluded·reviews 추가
+2. Android 빌드 확인
+3. 실제 실행 테스트(신고→재검수→출제 제외→복구, D-day, 복습)
+4. 회귀 테스트(로그인·방·배틀·모의고사 등), 시연 준비 안내
+5. push → PR (merge는 사용자 승인 후)
+
+## 사용자 승인 필요
+- 보안 규칙 배포(과제용 Firebase, CLI 계정으로 프로젝트 안 보임 → 콘솔에서 직접)
+- Android 로컬 알림 패키지(flutter_local_notifications) 추가 여부
+- PR merge
+
+## 양승호에게 전달
+- `BankEntry.excluded` 필드 추가(공용 모델), `topVoted`가 출제 제외 문제를 뺌
+- 모의고사에 70/30 적용하려면 `pickBalanced(entries, count:, weeks:, usable:)` 사용 (주차·유형·난이도 필터 먼저 적용 후)
+- 복습에서 푼 결과가 attempts(mode: solo)로 저장되어 오답 노트에 반영됨
