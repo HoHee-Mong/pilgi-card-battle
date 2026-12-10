@@ -24,6 +24,8 @@ import '../bank/bank_repository.dart';
 import '../subjects/subject_providers.dart';
 import '../subjects/subject_utils.dart';
 import 'boss_preview_screen.dart';
+import 'exam_schedule.dart';
+import '../review/review_card.dart';
 import 'progress_repository.dart';
 import 'progress_rules.dart';
 import 'room_providers.dart';
@@ -68,6 +70,10 @@ class LobbyScreen extends ConsumerWidget {
             // 처음 쓰는 사람: 배틀까지 남은 단계 (다 하면 사라짐)
             _StartGuide(room: room),
             _BossCard(boss: nextExam(subjects)),
+            const SizedBox(height: AppSpacing.section),
+            const ExamScheduleCard(),
+            const SizedBox(height: AppSpacing.section),
+            const ReviewCard(),
             const SizedBox(height: AppSpacing.section),
             ChunkyButton(
               label: '필기 찍고 카드 뽑기',
