@@ -551,19 +551,22 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = selected ? AppColors.lime : AppColors.paper;
+    // Wrap 안에서 가로로 늘어나지 않게 글자 폭에 맞춘다 (alignment가 있으면 최대 폭을 차지함)
     return Semantics(
       button: true,
       selected: selected,
-      child: ChunkyPress(
-        onTap: onTap,
-        color: color,
-        radius: AppRadius.chip,
-        height: AppSpacing.minTouch,
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-        child: Text(
-          label,
-          style: AppTextStyles.chip.copyWith(color: onChunkyColor(color)),
+      child: IntrinsicWidth(
+        child: ChunkyPress(
+          onTap: onTap,
+          color: color,
+          radius: AppRadius.chip,
+          height: AppSpacing.minTouch,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: Text(
+            label,
+            style: AppTextStyles.chip.copyWith(color: onChunkyColor(color)),
+          ),
         ),
       ),
     );

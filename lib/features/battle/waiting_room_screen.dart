@@ -467,8 +467,8 @@ class _Settings extends StatelessWidget {
             pickable == 0
                 ? '이 범위에는 문제은행 문제가 없어요'
                 : pickable < room.questionCount
-                ? '투표 많은 순으로 $pickable문제가 나와요 (문제은행에 이만큼 있어요)'
-                : '투표 많은 순으로 $pickable문제가 나와요',
+                ? '$pickable문제가 나와요 (문제은행에 이만큼 있어요)'
+                : '$pickable문제: 투표 많은 문제 70% + 나머지 문제 30%',
             style: AppTextStyles.caption,
           ),
         ],
