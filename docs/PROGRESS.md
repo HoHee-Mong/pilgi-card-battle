@@ -1,6 +1,6 @@
 # 진행 상황 — 장선우 14주차 작업 (2026-12-10 중단 시점)
 
-브랜치: `feat/b-week14` (로컬 커밋만, push·PR 안 함). main 직접 push·merge 금지(사용자 승인 필요).
+브랜치: `feat/b-week14`, PR #71 (열려 있음, merge 안 함). main 직접 push·merge 금지(사용자 승인 필요).
 
 ## 완료 (커밋됨)
 1. **정답·문제 오류 신고** — `lib/features/bank/card_report.dart`, `card_report_sheet.dart`, `bank_screen.dart`(카드 누르면 상세 시트, 신고/처리 표시)
@@ -24,11 +24,12 @@
 - Android 빌드: 시작했다가 중단함 (미확인)
 - 실제 실행(2창 테스트): 안 함
 
-## 커밋 안 된 것
-- `docs/firestore-rules-week14.md` (보안 규칙 변경안, 배포 안 함), 이 문서
+## 문서
+- `docs/firestore-rules-week14.md` (보안 규칙 변경안, 배포 안 함)
+- `docs/DATA.md`에 reports·bank.excluded·reviews 추가 (2026-12-11)
 
 ## 남은 일 (다음 순서)
-1. 위 두 문서 커밋, `docs/DATA.md`에 reports·bank.excluded·reviews 추가
+1. ~~DATA.md 갱신~~ 완료 (2026-12-11)
 2. Android 빌드 확인
 3. 실제 실행 테스트(신고→재검수→출제 제외→복구, D-day, 복습)
 4. 회귀 테스트(로그인·방·배틀·모의고사 등), 시연 준비 안내
