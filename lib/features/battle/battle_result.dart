@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../../fx/motion.dart';
@@ -21,12 +23,20 @@ import '../room/progress_repository.dart';
 import '../room/progress_rules.dart';
 import '../bank/bank_repository.dart';
 import 'battle_record.dart';
+import 'battle_rules.dart';
 import 'battle_repository.dart';
 
 final _myAnswersProvider = StreamProvider.autoDispose
     .family<List<BattleAnswer>, (String, String)>(
       (ref, args) =>
           ref.watch(battleRepositoryProvider).watchMyAnswers(args.$1, args.$2),
+    );
+
+/// 이번 판 모든 사람의 답 (순위 다시 계산용)
+final _allAnswersProvider = StreamProvider.autoDispose
+    .family<List<BattleAnswer>, String>(
+      (ref, roomId) =>
+          ref.watch(battleRepositoryProvider).watchAllAnswers(roomId),
     );
 
 /// 배틀 결과 요약 (테스트용으로 분리)
@@ -59,6 +69,52 @@ class BattleSummary {
     }
     return BattleSummary(correct: correct, total: total, bestCombo: best);
   }
+}
+
+/// 이번 판 답안(`rooms/{roomId}/answers`, 판을 시작할 때 비워짐)으로 사람별 최종 점수를
+/// 다시 계산한다. 제출할 때와 같은 규칙([BattleRules.apply], 라운드 순, 콤보 이어짐).
+Map<String, int> scoresFromAnswers(Iterable<BattleAnswer> answers) {
+  final byUid = <String, List<BattleAnswer>>{};
+  for (final a in answers) {
+    if (a.uid.isEmpty) continue;
+    byUid.putIfAbsent(a.uid, () => []).add(a);
+  }
+  final out = <String, int>{};
+  for (final MapEntry(key: uid, value: list) in byUid.entries) {
+    list.sort((a, b) => a.round.compareTo(b.round));
+    var score = 0, combo = 0;
+    for (final a in list) {
+      final (gained, next) = BattleRules.apply(
+        correct: a.correct,
+        elapsedMs: a.elapsedMs,
+        prevCombo: combo,
+      );
+      score += gained;
+      combo = next;
+    }
+    out[uid] = score;
+  }
+  return out;
+}
+
+/// 결과 화면 순위 한 줄
+typedef RankRow = ({String uid, String nickname, int score});
+
+/// 결과 순위. 결과 화면을 나가면 `players`에서 빠지고, 끝난 방에 다시 들어오면
+/// 점수 0으로 새로 들어가므로 `players` 점수만 믿지 않고 답안으로 계산한 점수와 큰 쪽을 쓴다.
+/// 이번 판에 답을 냈지만 지금 대기실에 없는 사람도 순위에 남는다.
+List<RankRow> resultRanking(Room room, Iterable<BattleAnswer> allAnswers) {
+  final computed = scoresFromAnswers(allAnswers);
+  final rows = <RankRow>[
+    for (final uid in {...room.players.keys, ...computed.keys})
+      (
+        uid: uid,
+        nickname: room.nicknameOf(uid).isEmpty ? '친구' : room.nicknameOf(uid),
+        score: max(computed[uid] ?? 0, room.players[uid]?.score ?? 0),
+      ),
+  ];
+  rows.sort((a, b) => b.score.compareTo(a.score));
+  return rows;
 }
 
 /// 배틀 결과 (시안 game-result.png 톤: sun 배경).
@@ -161,9 +217,10 @@ class _BattleResultState extends ConsumerState<BattleResult> {
 
     final total = room.cardIds.length;
     final summary = BattleSummary.of(answers, total);
-    final ranked = room.players.entries.toList()
-      ..sort((a, b) => b.value.score.compareTo(a.value.score));
-    final myRank = ranked.indexWhere((e) => e.key == widget.myUid) + 1;
+    final allAnswers =
+        ref.watch(_allAnswersProvider(room.id)).value ?? const <BattleAnswer>[];
+    final ranked = resultRanking(room, allAnswers);
+    final myRank = ranked.indexWhere((e) => e.uid == widget.myUid) + 1;
     final cardsById = {for (final c in widget.cards) c.id: c};
     final answerByRound = {for (final a in answers) a.round: a};
     final wrongCount = total - summary.correct;
@@ -247,9 +304,9 @@ class _BattleResultState extends ConsumerState<BattleResult> {
                           ),
                           Expanded(
                             child: Text(
-                              e.key == widget.myUid
-                                  ? '${e.value.nickname} (나)'
-                                  : e.value.nickname,
+                              e.uid == widget.myUid
+                                  ? '${e.nickname} (나)'
+                                  : e.nickname,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTextStyles.body.copyWith(
@@ -257,7 +314,7 @@ class _BattleResultState extends ConsumerState<BattleResult> {
                               ),
                             ),
                           ),
-                          Text('${e.value.score}점', style: AppTextStyles.chip),
+                          Text('${e.score}점', style: AppTextStyles.chip),
                         ],
                       ),
                     ),

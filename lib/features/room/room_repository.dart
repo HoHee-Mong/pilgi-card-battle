@@ -211,7 +211,7 @@ class RoomRepository {
   }
 
   /// `rooms/{roomId}` 아래 컬렉션 (DATA.md). 방을 지울 때 같이 지운다.
-  static const roomSubcollections = ['bank', 'answers', 'mockExams'];
+  static const roomSubcollections = ['bank', 'answers', 'mockExams', 'reports'];
 
   /// [leaving]이 나간 뒤 방장. 대기실에 있는 사람 먼저, 없으면 먼저 들어온 멤버.
   /// 남는 사람이 없으면 null.

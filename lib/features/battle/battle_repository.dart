@@ -383,6 +383,13 @@ class BattleRepository {
         );
   }
 
+  /// 이번 판 모든 사람의 답 (결과 순위용. 판을 시작할 때 비워진다)
+  Stream<List<BattleAnswer>> watchAllAnswers(String roomId) {
+    return _answers(roomId).snapshots().map(
+      (snap) => [for (final d in snap.docs) BattleAnswer.fromMap(d.data())],
+    );
+  }
+
   /// 이번 라운드에 들어온 답들 (실시간)
   Stream<List<BattleAnswer>> watchAnswers(String roomId, int round) {
     return _answers(roomId)

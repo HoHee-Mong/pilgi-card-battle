@@ -49,7 +49,8 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['status','resolvedAt','resolvedBy']);
 
-      allow delete: if false; // 신고 기록은 지우지 않는다
+      // 방을 지울 때(방장, 또는 마지막으로 나가는 멤버) 신고 기록도 같이 지운다. 따로 지우는 화면은 없다
+      allow delete: if signedIn() && isMember(roomId);
     }
 
     // ---- 문제은행 출제 제외(excluded) ----
