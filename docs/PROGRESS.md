@@ -1,4 +1,21 @@
-# 진행 상황 — 장선우 14주차 작업 (2026-12-10 중단 시점)
+# 진행 상황 — 장선우 14주차 작업
+
+## 2026-12-11 최종 검수 (지금 여기)
+- DATA.md 갱신 ✅ / Android 빌드 ✅ / pub get·analyze·test(227)·build web ✅
+- 새 기능 4개 코드 검수 ✅ — 큰 오류 없음, 한계는 `docs/DEMO_CHECKLIST.md` 1절
+- 시연 순서·준비·대체 방법·화면 체크리스트 → `docs/DEMO_CHECKLIST.md` ✅
+- 양승호 브랜치: 2026-11-17 이후 새 브랜치 없음 → 14주차 A 기능(카드 등록 확인 문구, 모의고사 주차 비율·유형·난이도, 간편 투표, 투표·출석 보상, 자료 동의)은 레포에 아직 없음. 충돌 예상 지점은 아래 "양승호에게 전달"
+- **남은 일**: 실제 2창 브라우저 테스트(사용자, 과제 Firebase에 테스트 방·카드·신고가 생김 → 승인 필요), 결과 반영·수정, 최종 보고, PR #71 merge(승인 후)
+- 브라우저 자동화 도구 없음 → 화면 확인은 사용자가 DEMO_CHECKLIST 5절대로
+
+### 다음 세션 프롬프트
+필기 카드 배틀 과제판(C:\Users\qjqmf\pilgi-card-battle) 장선우 14주차 최종 검수 이어서. 브랜치 feat/b-week14, PR #71(merge는 승인 후). 서비스판은 건드리지 마.
+docs/PROGRESS.md 맨 위와 docs/DEMO_CHECKLIST.md를 읽고, 사용자의 실제 화면 테스트 결과를 받아 장선우 범위 안에서 오류를 고친 뒤 최종 보고해.
+보안 규칙 배포·데이터 삭제·유료·양승호 코드 수정은 먼저 확인받아. 단계마다 PROGRESS.md 갱신 후 커밋·push.
+
+---
+
+# (이전) 2026-12-10 중단 시점
 
 브랜치: `feat/b-week14`, PR #71 (열려 있음, merge 안 함). main 직접 push·merge 금지(사용자 승인 필요).
 
@@ -41,6 +58,10 @@
 - PR merge
 
 ## 양승호에게 전달
+- (충돌 주의) 문제 선정: 모의고사 주차 비율·유형·난이도는 먼저 거른 뒤 `pickBalanced`에 넘기기. `topVoted`·`pickTopVoted` 인자는 그대로 둠
+- (충돌 주의) 간편 투표 UI: 기존 `BankRepository.toggleVote` 재사용, `bank.excluded`는 건드리지 않기
+- (충돌 주의) 투표·출석 보상: XP는 `ProgressRepository.record` 한 곳으로. `progress/main`에 필드 추가 시 DATA.md에 적기
+- (충돌 주의) 로비(`lobby_screen.dart`)에 시험 일정·오늘의 복습 카드가 추가됨 → 같은 파일 수정 시 충돌 주의
 - `BankEntry.excluded` 필드 추가(공용 모델), `topVoted`가 출제 제외 문제를 뺌
 - 모의고사에 70/30 적용하려면 `pickBalanced(entries, count:, weeks:, usable:)` 사용 (주차·유형·난이도 필터 먼저 적용 후)
 - 복습에서 푼 결과가 attempts(mode: solo)로 저장되어 오답 노트에 반영됨
