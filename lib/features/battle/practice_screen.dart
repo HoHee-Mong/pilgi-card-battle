@@ -65,9 +65,11 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       final bank = ref.read(bankRepositoryProvider);
       final entries = await bank.topVoted(widget.roomId, limit: 1000);
       final ids = [for (final e in entries) e.cardId]..shuffle();
-      final cards = await bank.cardsByIds(
-        ids.take(kPracticeQuestions).toList(),
-      );
+      // 검수 완료 카드만 (출제 제외는 topVoted에서 이미 빠짐)
+      final cards = (await bank.cardsByIds(ids))
+          .where((c) => c.isVerified)
+          .take(kPracticeQuestions)
+          .toList();
       if (!mounted) return;
       if (cards.isEmpty) {
         setState(() => _error = '문제은행에 문제가 없어요.\n먼저 내 카드를 올려 주세요.');

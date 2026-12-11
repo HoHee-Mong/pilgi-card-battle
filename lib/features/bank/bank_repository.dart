@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/models/card.dart';
 import '../../core/models/room.dart';
+import 'question_picker.dart';
 
 final bankRepositoryProvider = Provider<BankRepository>(
   (ref) => BankRepository(FirebaseFirestore.instance),
@@ -174,7 +175,7 @@ class BankRepository {
   }
 
   /// 투표 많은 순으로 [limit]개. [weeks]가 비어 있으면 전체 주차.
-  /// 모의고사·배틀 출제에 쓴다.
+  /// 출제 제외된 문제는 빠진다. 모의고사 출제에 쓴다 (배틀은 [pickQuestions]).
   Future<List<BankEntry>> topVoted(
     String roomId, {
     List<int> weeks = const [],
@@ -185,6 +186,28 @@ class BankRepository {
       for (final doc in snap.docs) BankEntry.fromMap(doc.id, doc.data()),
     ];
     return pickTopVoted(entries, weeks: weeks, limit: limit);
+  }
+
+  /// 배틀 출제용 문제 고르기 (투표 편중 방지, [pickBalanced]).
+  ///
+  /// 범위([weeks]) → 출제 제외 → 카드가 남아 있고 검수 완료 순으로 거른 뒤
+  /// 투표 상위 70% + 하위 30%로 [count]개를 고른다. 모자라면 있는 만큼만.
+  Future<List<BankEntry>> pickQuestions(
+    String roomId, {
+    List<int> weeks = const [],
+    required int count,
+    PickRatio ratio = PickRatio.standard,
+  }) async {
+    final snap = await _bank(roomId).get();
+    final entries = pickableEntries([
+      for (final doc in snap.docs) BankEntry.fromMap(doc.id, doc.data()),
+    ], weeks: weeks);
+    final cards = await cardsByIds([for (final e in entries) e.cardId]);
+    final usable = {
+      for (final c in cards)
+        if (c.isVerified) c.id,
+    };
+    return pickBalanced(entries, count: count, usable: usable, ratio: ratio);
   }
 
   /// cardId 목록으로 카드 본문을 읽는다. 결과는 [cardIds] 순서를 따르고,
@@ -238,9 +261,8 @@ class BankRepository {
     List<int> weeks = const [],
     required int limit,
   }) {
-    final inRange = weeks.isEmpty
-        ? entries
-        : entries.where((e) => weeks.contains(e.week)).toList();
+    // 출제 제외(오류 신고 처리)된 문제는 뺀다
+    final inRange = pickableEntries(entries, weeks: weeks);
     return sortEntries(inRange, BankSort.votes).take(limit).toList();
   }
 }

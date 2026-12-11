@@ -27,6 +27,8 @@ import '../room/room_sheets.dart';
 import '../room/room_stats_screen.dart';
 import 'bank_filter.dart';
 import 'bank_repository.dart';
+import 'card_report.dart';
+import 'card_report_sheet.dart';
 import 'upload_cards_sheet.dart';
 
 final _roomProvider = StreamProvider.autoDispose.family<Room?, String>(
@@ -175,6 +177,8 @@ class _BankScreenState extends ConsumerState<BankScreen> {
     // 필터를 걸어도 순위 숫자는 전체 순위 그대로
     final rankOf = {for (final (i, e) in all.indexed) e.cardId: i};
     final weeks = {for (final e in all) e.week}.toList()..sort();
+    final reports =
+        ref.watch(roomReportsProvider(widget.roomId)).value ?? const [];
 
     Widget tile(int i, BankEntry entry) {
       final card = cards[entry.cardId];
@@ -188,6 +192,16 @@ class _BankScreenState extends ConsumerState<BankScreen> {
               BankRepository.canRemove(entry, room, myUid)
           ? () => _confirmRemove(room, entry, card, myUid)
           : null;
+      // 누르면 문제 확인·오류 신고 시트
+      final onTap = room == null
+          ? null
+          : () => showCardDetailSheet(
+              context,
+              room: room,
+              entry: entry,
+              card: card,
+            );
+      final flag = _flagText(entry, openReportCount(reports, entry.cardId));
       final rank = rankOf[entry.cardId] ?? i;
       // 투표순 1위는 표가 하나 이상 있을 때만 크게 보여 준다.
       if (ranked && rank == 0 && entry.voteCount > 0) {
@@ -197,10 +211,14 @@ class _BankScreenState extends ConsumerState<BankScreen> {
           card: card,
           voterText: voterText,
           onLongPress: onLongPress,
+          onTap: onTap,
+          flag: flag,
         );
       }
       return _RowTile(
         onLongPress: onLongPress,
+        onTap: onTap,
+        flag: flag,
         roomId: widget.roomId,
         entry: entry,
         card: card,
@@ -319,6 +337,13 @@ class _BankScreenState extends ConsumerState<BankScreen> {
         );
       }
     }
+  }
+
+  /// 출제 제외·신고 표시 (없으면 null)
+  static String? _flagText(BankEntry entry, int openReports) {
+    if (entry.excluded) return '출제 제외 중';
+    if (openReports > 0) return '오류 신고 $openReports건';
+    return null;
   }
 
   /// 순위 배지 색: 1위 pink, 2위 sun, 3위 cyan, 4위 lime, 그 뒤는 cream
@@ -553,9 +578,13 @@ class _TopTile extends StatelessWidget {
     required this.card,
     required this.voterText,
     this.onLongPress,
+    this.onTap,
+    this.flag,
   });
 
   final VoidCallback? onLongPress;
+  final VoidCallback? onTap;
+  final String? flag;
 
   final String roomId;
   final BankEntry entry;
@@ -573,6 +602,7 @@ class _TopTile extends StatelessWidget {
         children: [
           ChunkyCard(
             onLongPress: onLongPress,
+            onTap: onTap,
             color: AppColors.pink,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -596,6 +626,10 @@ class _TopTile extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
+                if (flag != null) ...[
+                  _Flag(flag!),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
                 Text(
                   card?.question ?? '문제를 불러오는 중이에요',
                   style: AppTextStyles.titleM,
@@ -647,9 +681,13 @@ class _RowTile extends StatelessWidget {
     required this.badge,
     required this.badgeColor,
     this.onLongPress,
+    this.onTap,
+    this.flag,
   });
 
   final VoidCallback? onLongPress;
+  final VoidCallback? onTap;
+  final String? flag;
 
   final String roomId;
   final BankEntry entry;
@@ -663,6 +701,7 @@ class _RowTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChunkyCard(
       onLongPress: onLongPress,
+      onTap: onTap,
       radius: AppRadius.button,
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -709,6 +748,10 @@ class _RowTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.caption,
                 ),
+                if (flag != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  _Flag(flag!),
+                ],
               ],
             ),
           ),
@@ -718,6 +761,23 @@ class _RowTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 출제 제외·신고 작은 표시
+class _Flag extends StatelessWidget {
+  const _Flag(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.centerLeft,
+    child: StatChip(
+      label: text,
+      icon: Icons.flag_rounded,
+      color: AppColors.wrong,
+      border: false,
+    ),
+  );
 }
 
 /// 1위 왕관: sun 면 + ink 굵은 테두리 + 가운데 pink 보석

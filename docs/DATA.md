@@ -41,6 +41,16 @@ users/{uid}/cardMeta/{cardId}           # 사용자별 카드 상태 (A) — 모
   inWrongNote: bool
   reviewedDone: bool
 
+users/{uid}/reviews/{cardId}            # 오답 복습 일정 1·3·7일 (B, 14주차) — `lib/features/review/review_rules.dart`
+  cardId, subjectId: string
+  firstWrongAt, lastWrongAt: timestamp
+  anchorDay: string                      # yyyy-MM-dd, 일정 기준일 (다시 틀리면 그날로)
+  lastReviewedAt: timestamp?
+  nextDay: string?                       # 다음 복습일 yyyy-MM-dd
+  stage: int                             # 0=1일, 1=3일, 2=7일, 3=끝
+  done: bool                             # 7일 복습까지 맞히면 true
+  # attempts가 바뀔 때마다 앱이 동기화. 복습에서 푼 결과는 attempts(mode: solo)로 저장
+
 subjects/{subjectId}                     # (A)
   ownerId, name: string
   examDate: timestamp?
@@ -96,6 +106,17 @@ rooms/{roomId}/bank/{cardId}             # 공동 문제은행 + 투표 (B)
   voteCount: int                         # 트랜잭션으로 증감
   voters: [uid]                          # 한 사람 1표, 다시 누르면 제거
   addedAt: timestamp
+  excluded: bool?                        # 출제 제외 (B, 14주차). true면 배틀·모의고사·연습에서 빠짐. 없으면 false
+
+rooms/{roomId}/reports/{cardId}_{uid}    # 문제 오류 신고 (B, 14주차) — `lib/features/bank/card_report.dart`
+  cardId, roomId, reporterId, reporterNickname: string
+  reason: "wrongAnswer" | "wrongQuestion" | "wrongChoices" | "explanationMismatch" | "other"
+  detail: string                         # other면 필수
+  status: "received" | "reviewPending" | "fixed" | "rejected" | "excluded"
+  createdAt: timestamp
+  resolvedAt: timestamp?, resolvedBy: uid?
+  # 문서 ID 고정 → 같은 사람 중복 신고 불가. 상태 변경은 방장·카드 주인만
+  # reviewPending·excluded → bank.excluded = true, fixed → 다시 출제 (다른 신고가 막고 있지 않으면)
 
 rooms/{roomId}/mockExams/{examId}        # 모의고사 기록 (A)
   uid, nickname: string
