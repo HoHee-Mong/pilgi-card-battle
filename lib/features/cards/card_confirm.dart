@@ -125,16 +125,24 @@ class _ConfirmDialogState extends State<_ConfirmDialog> {
                 ),
               ],
               const SizedBox(height: AppSpacing.md),
-              for (var i = 0; i < _items.length; i++)
-                CheckboxListTile(
-                  value: _checked[i],
-                  onChanged: (v) => setState(() => _checked[i] = v ?? false),
-                  title: Text(_items[i], style: AppTextStyles.bodyS),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                  activeColor: AppColors.grape,
+              Material(
+                type: MaterialType.transparency,
+                child: Column(
+                  children: [
+                    for (var i = 0; i < _items.length; i++)
+                      CheckboxListTile(
+                        value: _checked[i],
+                        onChanged: (v) =>
+                            setState(() => _checked[i] = v ?? false),
+                        title: Text(_items[i], style: AppTextStyles.bodyS),
+                        controlAffinity: ListTileControlAffinity.leading,
+                        contentPadding: EdgeInsets.zero,
+                        dense: true,
+                        activeColor: AppColors.grape,
+                      ),
+                  ],
                 ),
+              ),
               const SizedBox(height: AppSpacing.md),
               Row(
                 children: [

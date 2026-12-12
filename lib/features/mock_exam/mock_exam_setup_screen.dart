@@ -362,16 +362,19 @@ class _Options extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          SwitchListTile(
-            value: ratioOn,
-            onChanged: onRatio,
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-            activeThumbColor: AppColors.grape,
-            title: const Text('주차별 비율 정하기', style: AppTextStyles.heading),
-            subtitle: Text(
-              ratioOn ? '주차마다 적게·보통·많이를 골라요' : '끄면 범위 전체에서 골라요',
-              style: AppTextStyles.caption,
+          Material(
+            type: MaterialType.transparency,
+            child: SwitchListTile(
+              value: ratioOn,
+              onChanged: onRatio,
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              activeThumbColor: AppColors.grape,
+              title: const Text('주차별 비율 정하기', style: AppTextStyles.heading),
+              subtitle: Text(
+                ratioOn ? '주차마다 적게·보통·많이를 골라요' : '끄면 범위 전체에서 골라요',
+                style: AppTextStyles.caption,
+              ),
             ),
           ),
           if (ratioOn)
