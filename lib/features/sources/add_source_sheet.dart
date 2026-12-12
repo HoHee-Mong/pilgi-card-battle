@@ -14,6 +14,7 @@ import '../../core/widgets/chunky_button.dart';
 import '../../core/widgets/chunky_card.dart';
 import '../cards/card_providers.dart';
 import 'data/source_repository.dart';
+import 'source_consent.dart';
 import 'source_providers.dart';
 
 /// 자료 추가 = 파일 고르기 → 옵션(장수·유형) → 바로 Gemini → 카드 저장.
@@ -360,10 +361,28 @@ class _AddSourceSheetState extends ConsumerState<_AddSourceSheet> {
   }
 
   Widget _buildPick() {
-    if (_picking) {
+    final consent = ref.watch(sourceConsentProvider);
+    if (_picking || (consent.isLoading && !consent.hasValue)) {
       return const Padding(
         padding: EdgeInsets.all(AppSpacing.section),
         child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    // 처음 한 번은 자료 사용(저작권) 안내에 동의해야 고를 수 있다
+    if (consent.value != true) {
+      return SourceConsentCard(
+        onAgree: () async {
+          final uid = ref.read(uidProvider);
+          if (uid == null) {
+            _toast('로그인 정보를 불러오지 못했어요');
+            return;
+          }
+          try {
+            await saveSourceConsent(uid);
+          } catch (e) {
+            _toast('동의를 저장하지 못했어요: $e');
+          }
+        },
       );
     }
     return Column(
@@ -399,6 +418,11 @@ class _AddSourceSheetState extends ConsumerState<_AddSourceSheet> {
               'MP3·M4A·WAV (15MB 이하, 약 ${AppLimits.maxAudioMinutes}분) · 전사·강조 발언까지',
           color: AppColors.sun,
           onTap: () => _onPick(_PickKind.audio),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          '내 수업 자료만 올려 주세요. 원본은 저장하지 않고 AI 분석에만 써요.',
+          style: AppTextStyles.caption,
         ),
       ],
     );
