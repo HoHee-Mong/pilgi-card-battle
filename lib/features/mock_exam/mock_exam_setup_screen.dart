@@ -20,6 +20,7 @@ import 'mock_exam_model.dart';
 import 'mock_exam_play_screen.dart';
 import 'mock_exam_repository.dart';
 import 'mock_pick.dart';
+import 'rewards_screen.dart';
 
 /// 모의고사 시작 (ink 배경, 보스전 대기 화면).
 /// 문항 수(10/20/30)·범위(주차)·주차별 비율·유형·난이도를 고르면
@@ -187,6 +188,8 @@ class _MockExamSetupScreenState extends ConsumerState<MockExamSetupScreen> {
               textAlign: TextAlign.center,
               style: AppTextStyles.label.copyWith(color: AppColors.paper),
             ),
+            const SizedBox(height: AppSpacing.section),
+            VoteRewardEntry(room: room),
             const SizedBox(height: AppSpacing.section),
             if (entries.isLoading && list.isEmpty)
               const Center(

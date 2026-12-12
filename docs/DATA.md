@@ -25,9 +25,10 @@ users/{uid}/progress/main               # 레벨·XP·연속 출석·오늘의 �
   xp, streak: int
   lastActive, day: string                # yyyy-MM-dd (기기 날짜)
   votes, cards, battles, mocks: int      # 오늘(day) 카운터
-  claimed: [string]                      # 오늘 보상 받은 퀘스트 id
+  claimed: [string]                      # 오늘 보상 받은 퀘스트 id. 출석 보상을 받으면 "checkin"도 들어감 (A 추가, 14주차, XpEvent.checkIn)
   # A는 카드 만들 때 ProgressRepository.record(uid, XpEvent.cardCreated),
   # 모의고사 제출 때 record(uid, XpEvent.mock)만 부르면 된다
+  # 출석 보상: 보상 화면에서 record(uid, XpEvent.checkIn) — 하루 한 번, 10 + 연속 출석 하루마다 5 (최대 40)
 
 users/{uid}/battles/{battleId}          # 내 배틀 기록 (B). 결과 화면에서 한 번만 저장, 방을 지워도 남음
   roomId, roomName: string
