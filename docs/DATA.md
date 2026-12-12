@@ -81,6 +81,7 @@ cards/{cardId}                           # (A가 생성, B는 읽기 + visibilit
   answer: string                         # mcq는 정답 보기 텍스트, ox는 "O"/"X"
   explanation: string
   concept: string                        # 개념 태그
+  difficulty: "easy" | "normal" | "hard"  # 난이도 (A 추가, 14주차). AI가 매기고 검수 때 수정. 없으면 normal로 읽는다
   status: "draft" | "verified"
   visibility: "private" | "room"
   roomIds: [string]

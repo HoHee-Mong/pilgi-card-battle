@@ -269,6 +269,7 @@ class _AddSourceSheetState extends ConsumerState<_AddSourceSheet> {
               answer: g.answer,
               explanation: g.explanation,
               concept: g.concept,
+              difficulty: g.difficulty,
               // AI가 만든 카드는 항상 draft. 검수해야 verified가 된다.
               status: CardStatus.draft,
               createdAt: now,

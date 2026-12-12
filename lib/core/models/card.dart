@@ -8,6 +8,17 @@ enum CardStatus { draft, verified }
 
 enum CardVisibility { private, room }
 
+/// 난이도 (14주차 추가). AI가 매기고 검수 때 고친다. 예전 카드는 [normal].
+enum CardDifficulty { easy, normal, hard }
+
+extension CardDifficultyLabel on CardDifficulty {
+  String get label => switch (this) {
+    CardDifficulty.easy => '쉬움',
+    CardDifficulty.normal => '보통',
+    CardDifficulty.hard => '어려움',
+  };
+}
+
 /// `cards/{cardId}` — docs/DATA.md와 1:1.
 class QuizCard {
   const QuizCard({
@@ -24,6 +35,7 @@ class QuizCard {
     required this.answer,
     this.explanation = '',
     this.concept = '',
+    this.difficulty = CardDifficulty.normal,
     this.status = CardStatus.draft,
     this.visibility = CardVisibility.private,
     this.roomIds = const [],
@@ -53,6 +65,9 @@ class QuizCard {
 
   /// 개념 태그
   final String concept;
+
+  /// 난이도. 필드가 없는 예전 카드는 보통.
+  final CardDifficulty difficulty;
   final CardStatus status;
   final CardVisibility visibility;
   final List<String> roomIds;
@@ -76,6 +91,11 @@ class QuizCard {
       answer: map['answer'] as String? ?? '',
       explanation: map['explanation'] as String? ?? '',
       concept: map['concept'] as String? ?? '',
+      difficulty: readEnum(
+        CardDifficulty.values,
+        map['difficulty'],
+        CardDifficulty.normal,
+      ),
       status: readEnum(CardStatus.values, map['status'], CardStatus.draft),
       visibility: readEnum(
         CardVisibility.values,
@@ -102,6 +122,7 @@ class QuizCard {
       'answer': answer,
       'explanation': explanation,
       'concept': concept,
+      'difficulty': difficulty.name,
       'status': status.name,
       'visibility': visibility.name,
       'roomIds': roomIds,
@@ -124,6 +145,7 @@ class QuizCard {
     String? answer,
     String? explanation,
     String? concept,
+    CardDifficulty? difficulty,
     CardStatus? status,
     CardVisibility? visibility,
     List<String>? roomIds,
@@ -144,6 +166,7 @@ class QuizCard {
       answer: answer ?? this.answer,
       explanation: explanation ?? this.explanation,
       concept: concept ?? this.concept,
+      difficulty: difficulty ?? this.difficulty,
       status: status ?? this.status,
       visibility: visibility ?? this.visibility,
       roomIds: roomIds ?? this.roomIds,
