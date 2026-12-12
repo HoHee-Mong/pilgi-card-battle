@@ -12,11 +12,25 @@ enum XpEvent {
   battle(30),
 
   /// 모의고사 제출 — A가 부름
-  mock(40);
+  mock(40),
+
+  /// 출석 보상 받기 (하루 한 번, 연속 출석 보너스는 [checkInXp]) — A의 보상 화면이 부름 (14주차)
+  checkIn(10);
 
   const XpEvent(this.xp);
   final int xp;
 }
+
+/// 출석 보상을 받았다는 표시. 하루 단위로 비워지는 [Progress.claimed]에 넣는다.
+const kCheckInClaimId = 'checkin';
+
+/// 출석 보상 XP: 기본 10 + 연속 출석 하루마다 5 (7일째 40에서 멈춤)
+int checkInXp(int streak) =>
+    XpEvent.checkIn.xp + 5 * ((streak < 1 ? 1 : (streak > 7 ? 7 : streak)) - 1);
+
+/// 오늘 출석 보상을 이미 받았는지
+bool checkInClaimed(Progress p, DateTime now) =>
+    p.day == dayKey(now) && p.claimed.contains(kCheckInClaimId);
 
 /// 투표 XP는 하루 이만큼까지만 (눌렀다 취소 반복 방지)
 const kVoteXpPerDay = 20;
@@ -147,6 +161,12 @@ Progress applyCheckIn(Progress p, DateTime now) {
     case XpEvent.mock:
       gained += event.xp;
       next = next.copyWith(mocks: next.mocks + 1);
+    case XpEvent.checkIn:
+      // 하루 한 번만 (이미 받았으면 0)
+      if (!next.claimed.contains(kCheckInClaimId)) {
+        gained += checkInXp(next.streak);
+        next = next.copyWith(claimed: [...next.claimed, kCheckInClaimId]);
+      }
   }
   final claimed = [...next.claimed];
   for (final q in kDailyQuests) {

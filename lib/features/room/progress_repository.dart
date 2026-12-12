@@ -20,7 +20,7 @@ final myProgressProvider = StreamProvider<Progress>((ref) {
 /// `users/{uid}/progress/main` 읽기·쓰기.
 ///
 /// A도 쓴다: 카드 만들 때 `record(uid, XpEvent.cardCreated)`,
-/// 모의고사 제출 때 `record(uid, XpEvent.mock)`.
+/// 모의고사 제출 때 `record(uid, XpEvent.mock)`, 출석 보상 받기 `record(uid, XpEvent.checkIn)`.
 class ProgressRepository {
   ProgressRepository(this._db);
 
