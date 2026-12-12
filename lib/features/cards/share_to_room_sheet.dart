@@ -10,6 +10,7 @@ import '../../core/widgets/chunky_card.dart';
 import '../../core/widgets/stat_chip.dart';
 import '../bank/bank_repository.dart';
 import '../room/room_providers.dart';
+import 'card_confirm.dart';
 
 /// 검수 완료한 카드를 방 문제은행에 공유한다 (B의 `BankRepository.addCard`).
 /// 공유한 방 ID를 돌려준다. 취소하면 null.
@@ -48,6 +49,13 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
     if (_busyRoomId != null) return;
     final uid = ref.read(uidProvider);
     if (uid == null) return;
+    // 올리기 전 확인 문구 (정답 오류·자료 원문 그대로 옮기기 방지)
+    final ok = await confirmCardRegistration(
+      context,
+      kind: CardConfirmKind.share,
+      card: widget.card,
+    );
+    if (!ok || !mounted) return;
     setState(() => _busyRoomId = room.id);
     try {
       final nickname = await ref

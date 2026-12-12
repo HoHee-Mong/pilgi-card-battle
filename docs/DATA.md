@@ -12,6 +12,8 @@ users/{uid}
   createdAt: timestamp
   nicknameSet: bool                      # Google 로그인 뒤 "이름 정하기"를 끝냈는지 (B 추가)
   nicknameChanges: int                   # 이름 바꾼 횟수, 3번까지 (처음 정하기는 안 셈, B 추가)
+  sourceConsent: int?                    # 자료 사용(저작권) 안내에 동의한 버전 (A 추가, 14주차). 없으면 자료 올리기 전에 동의 화면
+  sourceConsentAt: timestamp?            # 동의한 때 (A 추가)
 
 users/{uid}/attempts/{attemptId}        # 풀이 기록 (A가 쓰고, B도 배틀 결과를 여기에 쓴다)
   cardId, subjectId, concept: string
@@ -79,6 +81,7 @@ cards/{cardId}                           # (A가 생성, B는 읽기 + visibilit
   answer: string                         # mcq는 정답 보기 텍스트, ox는 "O"/"X"
   explanation: string
   concept: string                        # 개념 태그
+  difficulty: "easy" | "normal" | "hard"  # 난이도 (A 추가, 14주차). AI가 매기고 검수 때 수정. 없으면 normal로 읽는다
   status: "draft" | "verified"
   visibility: "private" | "room"
   roomIds: [string]
