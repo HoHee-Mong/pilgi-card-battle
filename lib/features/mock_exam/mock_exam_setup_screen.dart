@@ -20,6 +20,7 @@ import 'mock_exam_model.dart';
 import 'mock_exam_play_screen.dart';
 import 'mock_exam_repository.dart';
 import 'mock_pick.dart';
+import 'rewards_screen.dart';
 
 /// 모의고사 시작 (ink 배경, 보스전 대기 화면).
 /// 문항 수(10/20/30)·범위(주차)·주차별 비율·유형·난이도를 고르면
@@ -187,6 +188,8 @@ class _MockExamSetupScreenState extends ConsumerState<MockExamSetupScreen> {
               textAlign: TextAlign.center,
               style: AppTextStyles.label.copyWith(color: AppColors.paper),
             ),
+            const SizedBox(height: AppSpacing.section),
+            VoteRewardEntry(room: room),
             const SizedBox(height: AppSpacing.section),
             if (entries.isLoading && list.isEmpty)
               const Center(
@@ -359,16 +362,19 @@ class _Options extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          SwitchListTile(
-            value: ratioOn,
-            onChanged: onRatio,
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-            activeThumbColor: AppColors.grape,
-            title: const Text('주차별 비율 정하기', style: AppTextStyles.heading),
-            subtitle: Text(
-              ratioOn ? '주차마다 적게·보통·많이를 골라요' : '끄면 범위 전체에서 골라요',
-              style: AppTextStyles.caption,
+          Material(
+            type: MaterialType.transparency,
+            child: SwitchListTile(
+              value: ratioOn,
+              onChanged: onRatio,
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              activeThumbColor: AppColors.grape,
+              title: const Text('주차별 비율 정하기', style: AppTextStyles.heading),
+              subtitle: Text(
+                ratioOn ? '주차마다 적게·보통·많이를 골라요' : '끄면 범위 전체에서 골라요',
+                style: AppTextStyles.caption,
+              ),
             ),
           ),
           if (ratioOn)
