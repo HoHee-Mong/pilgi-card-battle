@@ -37,15 +37,20 @@ String confirmTitle(CardConfirmKind kind, {int count = 1}) => switch (kind) {
   CardConfirmKind.share => '친구들이 풀 문제로 올라가요',
 };
 
-String confirmMessage(CardConfirmKind kind) => switch (kind) {
-  CardConfirmKind.verify => 'AI가 만든 문제는 틀릴 수 있어요. 틀린 정답이 등록되면 친구들도 틀리게 외워요.',
-  CardConfirmKind.verifyAll =>
-    '한 장씩 보지 않고 한꺼번에 등록하면 틀린 정답이 섞일 수 있어요. '
-        '아래를 모두 확인했을 때만 눌러 주세요.',
-  CardConfirmKind.share =>
-    '문제은행에 올리면 방 친구들이 투표하고 모의고사·배틀에 나와요. '
-        '틀린 문제는 친구들이 신고할 수 있어요.',
-};
+/// [aiMade]가 false면(직접 쓴 카드) AI 안내 대신 일반 문구를 쓴다.
+String confirmMessage(CardConfirmKind kind, {bool aiMade = true}) =>
+    switch (kind) {
+      CardConfirmKind.verify when aiMade =>
+        'AI가 만든 문제는 틀릴 수 있어요. 틀린 정답이 등록되면 친구들도 틀리게 외워요.',
+      CardConfirmKind.verify =>
+        '틀린 정답이 등록되면 친구들도 틀리게 외워요. 자료와 맞는지 한 번 더 확인해 주세요.',
+      CardConfirmKind.verifyAll =>
+        '한 장씩 보지 않고 한꺼번에 등록하면 틀린 정답이 섞일 수 있어요. '
+            '아래를 모두 확인했을 때만 눌러 주세요.',
+      CardConfirmKind.share =>
+        '문제은행에 올리면 방 친구들이 투표하고 모의고사·배틀에 나와요. '
+            '틀린 문제는 친구들이 신고할 수 있어요.',
+    };
 
 /// 확인 대화상자. 모든 항목을 체크하고 확인을 누르면 true.
 /// [card]를 주면 문제·정답을 같이 보여 준다.
@@ -100,7 +105,14 @@ class _ConfirmDialogState extends State<_ConfirmDialog> {
                 style: AppTextStyles.titleM,
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(confirmMessage(widget.kind), style: AppTextStyles.bodyS),
+              Text(
+                confirmMessage(
+                  widget.kind,
+                  // 자료에서 만든 카드만 sourceId가 있다. 카드를 모르면 AI 안내를 유지
+                  aiMade: card == null || card.sourceId.isNotEmpty,
+                ),
+                style: AppTextStyles.bodyS,
+              ),
               if (card != null) ...[
                 const SizedBox(height: AppSpacing.md),
                 ChunkyCard(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pilgi_card_battle/core/auth/auth_providers.dart';
@@ -175,6 +176,16 @@ void main() {
     }
     expect(find.text('12문제를 다 봤어요'), findsOneWidget);
     expect(find.text('이번엔 투표하지 않았어요'), findsOneWidget);
+  });
+
+  testWidgets('간편 투표: 좁은 폰(360)에서도 버튼 글자가 안 잘린다', (tester) async {
+    await _pump(tester, QuickVoteScreen(room: _room));
+    await tester.binding.setSurfaceSize(const Size(360, 2400));
+    await tester.pumpAndSettle();
+    for (final label in ['넘기기', '나올 것 같아요']) {
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(label));
+      expect(paragraph.didExceedMaxLines, isFalse, reason: label);
+    }
   });
 
   testWidgets('모의고사 설정: 유형·난이도·주차별 비율', (tester) async {

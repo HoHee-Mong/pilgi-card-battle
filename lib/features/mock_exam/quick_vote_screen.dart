@@ -236,30 +236,23 @@ class _QuickVoteScreenState extends ConsumerState<QuickVoteScreen> {
         ),
       ),
       const SizedBox(height: AppSpacing.section),
-      Row(
-        children: [
-          Expanded(
-            child: ChunkyButton(
-              label: '넘기기',
-              icon: Icons.skip_next_rounded,
-              color: AppColors.paper,
-              large: true,
-              onPressed: _busy ? null : _next,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            flex: 2,
-            child: ChunkyButton(
-              label: '나올 것 같아요',
-              icon: Icons.star_rounded,
-              color: AppColors.sun,
-              large: true,
-              loading: _busy,
-              onPressed: _busy ? null : () => _vote(entry),
-            ),
-          ),
-        ],
+      // 나란히 두면 좁은 폰에서 '넘기기'·'나올 것 같아요' 글자가 잘려서 위아래로 쌓는다
+      ChunkyButton(
+        label: '나올 것 같아요',
+        icon: Icons.star_rounded,
+        color: AppColors.sun,
+        large: true,
+        expand: true,
+        loading: _busy,
+        onPressed: _busy ? null : () => _vote(entry),
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      ChunkyButton(
+        label: '넘기기',
+        icon: Icons.skip_next_rounded,
+        color: AppColors.paper,
+        expand: true,
+        onPressed: _busy ? null : _next,
       ),
       const SizedBox(height: AppSpacing.sm),
       Text(
