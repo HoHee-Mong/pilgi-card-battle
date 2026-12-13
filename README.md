@@ -17,7 +17,3 @@
 | `docs/SCHEDULE.md` | 개발 일정 |
 | `docs/PROMPTS.md` | Claude Code에 보낼 명령어·지시문 |
 | `docs/tasks/A.md`, `B.md` | 역할별 작업 목록 |
-
-## Claude Code로 시작하기
-1. 레포를 clone한 폴더에서 Claude Code 실행
-2. 첫 메시지: "CLAUDE.md랑 docs 읽고, docs/tasks/A.md(또는 B.md)의 첫 작업부터 시작해줘"
