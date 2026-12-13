@@ -10,6 +10,7 @@ import '../../core/router.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/chunky_button.dart';
 import '../../fx/haptics.dart';
+import '../cards/card_confirm.dart';
 import '../cards/card_providers.dart';
 import 'bank_repository.dart';
 
@@ -59,6 +60,12 @@ class _UploadFormState extends ConsumerState<_UploadForm> {
   Future<void> _upload(List<QuizCard> cards) async {
     final uid = ref.read(uidProvider);
     if (uid == null || _done != null) return;
+    final ok = await confirmCardRegistration(
+      context,
+      kind: CardConfirmKind.share,
+      count: cards.length,
+    );
+    if (!ok || !mounted) return;
     setState(() {
       _done = 0;
       _error = null;
