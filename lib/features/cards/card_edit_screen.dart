@@ -39,6 +39,7 @@ class CardEditScreen extends ConsumerStatefulWidget {
 
 class _CardEditScreenState extends ConsumerState<CardEditScreen> {
   late CardType _type;
+  late CardDifficulty _difficulty;
   late final TextEditingController _question;
   late final List<TextEditingController> _choices;
   late final TextEditingController _answer;
@@ -59,6 +60,7 @@ class _CardEditScreenState extends ConsumerState<CardEditScreen> {
     super.initState();
     final c = widget.card;
     _type = c?.type ?? CardType.mcq;
+    _difficulty = c?.difficulty ?? CardDifficulty.normal;
     _question = TextEditingController(text: c?.question ?? '');
     _choices = List.generate(
       4,
@@ -166,6 +168,7 @@ class _CardEditScreenState extends ConsumerState<CardEditScreen> {
         question: _question.text.trim(),
         choices: choices,
         answer: answer,
+        difficulty: _difficulty,
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
       );
@@ -189,6 +192,7 @@ class _CardEditScreenState extends ConsumerState<CardEditScreen> {
           answer: answer,
           explanation: _explanation.text.trim(),
           concept: _concept.text.trim(),
+          difficulty: _difficulty,
           status: status,
           updatedAt: now,
         );
@@ -212,6 +216,7 @@ class _CardEditScreenState extends ConsumerState<CardEditScreen> {
             answer: answer,
             explanation: _explanation.text.trim(),
             concept: _concept.text.trim(),
+            difficulty: _difficulty,
             status: status,
             createdAt: now,
             updatedAt: now,
@@ -349,6 +354,20 @@ class _CardEditScreenState extends ConsumerState<CardEditScreen> {
                       _answer.text = '';
                     }
                   }),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          const Text('난이도', style: AppTextStyles.heading),
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.sm,
+            children: [
+              for (final d in CardDifficulty.values)
+                ChoiceChip(
+                  label: Text(d.label),
+                  selected: _difficulty == d,
+                  onSelected: (_) => setState(() => _difficulty = d),
                 ),
             ],
           ),

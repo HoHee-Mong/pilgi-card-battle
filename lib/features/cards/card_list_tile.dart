@@ -86,6 +86,12 @@ class CardListTile extends StatelessWidget {
                               : AppColors.cream,
                           border: false,
                         ),
+                      if (showStatus)
+                        StatChip(
+                          label: card.difficulty.label,
+                          color: AppColors.paper,
+                          border: false,
+                        ),
                       if (showStatus && card.roomIds.isNotEmpty)
                         StatChip(
                           label: '공유 ${card.roomIds.length}곳',

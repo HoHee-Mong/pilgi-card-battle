@@ -16,6 +16,7 @@ class GeneratedCard {
     required this.answer,
     required this.explanation,
     required this.concept,
+    this.difficulty = CardDifficulty.normal,
     this.sourceHint = '',
   });
 
@@ -25,6 +26,9 @@ class GeneratedCard {
   final String answer;
   final String explanation;
   final String concept;
+
+  /// AI가 매긴 난이도 (검수 때 고칠 수 있다)
+  final CardDifficulty difficulty;
 
   /// 자료 안 위치. 예: "p.3", "둘째 장 공식"
   final String sourceHint;
@@ -165,11 +169,15 @@ class CardGenerator {
         ),
         'explanation': Schema.string(description: '자료 근거가 드러나는 해설 1~2문장'),
         'concept': Schema.string(description: '개념 태그 2~5단어'),
+        'difficulty': Schema.enumString(
+          enumValues: ['easy', 'normal', 'hard'],
+          description: '난이도: easy=정의 그대로, normal=이해·비교, hard=적용·응용',
+        ),
         'sourceHint': Schema.string(
           description: '자료 안 위치. 예: "p.3", "둘째 장 공식"',
         ),
       },
-      optionalProperties: ['sourceHint'],
+      optionalProperties: ['sourceHint', 'difficulty'],
     ),
   );
 
@@ -202,6 +210,7 @@ class CardGenerator {
 - short: choices는 빈 배열, answer는 단어 또는 짧은 구(10자 이내 권장).
 - explanation: 왜 그 답인지 자료 근거로 1~2문장.
 - concept: 이 문제의 개념 태그 (2~5단어). 비슷한 문제는 같은 태그를 쓴다.
+- difficulty: easy(정의·용어를 그대로 묻는 문제) / normal(이해·비교) / hard(적용·계산·응용). 세 난이도를 섞는다.
 - sourceHint: 자료 안에서 근거 위치 (예: "p.3", "둘째 장 공식", "표 2"). 모르면 빈 문자열.
 - 모든 문장은 한국어. 문제에 "자료에 따르면" 같은 말은 넣지 않는다.
 ''';
@@ -232,6 +241,7 @@ class CardGenerator {
 - short: choices는 빈 배열, answer는 단어 또는 짧은 구(10자 이내 권장).
 - explanation: 강의 근거로 1~2문장.
 - concept: 개념 태그 (2~5단어). 비슷한 문제는 같은 태그를 쓴다.
+- difficulty: easy(정의·용어를 그대로 묻는 문제) / normal(이해·비교) / hard(적용·계산·응용). 세 난이도를 섞는다.
 - sourceHint: 근거가 나온 녹음 시간 "분:초" (예: "23:41").
 - 모든 문장은 한국어. 문제에 "강의에 따르면" 같은 말은 넣지 않는다.
 ''';
@@ -417,8 +427,22 @@ class CardGenerator {
       answer: answer,
       explanation: (m['explanation'] as String? ?? '').trim(),
       concept: (m['concept'] as String? ?? '').trim(),
+      difficulty: parseDifficulty(m['difficulty']),
       sourceHint: (m['sourceHint'] as String? ?? '').trim(),
     );
+  }
+
+  /// AI 응답의 난이도. 모르는 값이면 보통.
+  static CardDifficulty parseDifficulty(Object? raw) {
+    final v = raw?.toString().trim().toLowerCase() ?? '';
+    for (final d in CardDifficulty.values) {
+      if (d.name == v) return d;
+    }
+    return switch (v) {
+      '쉬움' => CardDifficulty.easy,
+      '어려움' => CardDifficulty.hard,
+      _ => CardDifficulty.normal,
+    };
   }
 
   static String _norm(String s) =>
