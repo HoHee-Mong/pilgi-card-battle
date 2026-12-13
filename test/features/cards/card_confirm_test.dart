@@ -53,4 +53,16 @@ void main() {
       expect(needsRegisterConfirm(shared, CardStatus.verified), isTrue);
     });
   });
+
+  group('confirmMessage', () {
+    test('AI가 만든 카드는 AI 안내', () {
+      expect(confirmMessage(CardConfirmKind.verify), contains('AI'));
+    });
+    test('직접 쓴 카드는 AI 문구 없음', () {
+      expect(
+        confirmMessage(CardConfirmKind.verify, aiMade: false),
+        isNot(contains('AI')),
+      );
+    });
+  });
 }
