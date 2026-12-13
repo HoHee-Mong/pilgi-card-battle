@@ -13,6 +13,7 @@ import '../../core/widgets/chunky_card.dart';
 import '../../core/widgets/stat_chip.dart';
 import '../subjects/arcade_app_bar.dart';
 import '../subjects/arcade_dialog.dart';
+import 'card_confirm.dart';
 import 'card_providers.dart';
 import 'card_xp.dart';
 import 'card_similarity.dart';
@@ -142,18 +143,42 @@ class _CardEditScreenState extends ConsumerState<CardEditScreen> {
     }
     if (_similar.isNotEmpty && !await _confirmSimilar()) return;
     if (!mounted) return;
+    final choices = _type == CardType.mcq
+        ? [for (final c in _choices) c.text.trim()]
+        : const <String>[];
+    final answer = switch (_type) {
+      CardType.mcq => choices[_mcqAnswerIndex],
+      CardType.ox => _answer.text,
+      CardType.short => _answer.text.trim(),
+    };
+    final status = verify ? CardStatus.verified : CardStatus.draft;
+    // 등록(검수 완료) 전 확인 문구. 이미 공유된 카드를 고칠 때도 다시 확인한다.
+    if (needsRegisterConfirm(widget.card, status)) {
+      final preview = QuizCard(
+        id: '',
+        ownerId: '',
+        ownerNickname: '',
+        subjectId: _subjectId,
+        week: widget.card?.week ?? widget.week ?? 1,
+        sourceId: '',
+        sourceLabel: '',
+        type: _type,
+        question: _question.text.trim(),
+        choices: choices,
+        answer: answer,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+      final ok = await confirmCardRegistration(
+        context,
+        kind: CardConfirmKind.verify,
+        card: preview,
+      );
+      if (!ok || !mounted) return;
+    }
     setState(() => _saving = true);
     final repo = ref.read(cardRepositoryProvider);
     try {
-      final choices = _type == CardType.mcq
-          ? [for (final c in _choices) c.text.trim()]
-          : const <String>[];
-      final answer = switch (_type) {
-        CardType.mcq => choices[_mcqAnswerIndex],
-        CardType.ox => _answer.text,
-        CardType.short => _answer.text.trim(),
-      };
-      final status = verify ? CardStatus.verified : CardStatus.draft;
       final now = DateTime.now();
 
       if (_isEdit) {

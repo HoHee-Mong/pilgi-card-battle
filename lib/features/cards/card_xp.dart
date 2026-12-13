@@ -11,6 +11,12 @@ import '../room/progress_rules.dart';
 bool becameVerified(CardStatus? before, CardStatus after) =>
     after == CardStatus.verified && before != CardStatus.verified;
 
+/// 저장 전에 등록 확인 문구를 띄울지.
+/// 처음 검수 완료가 될 때, 또는 방에 공유된 카드를 검수 완료 상태로 고칠 때.
+bool needsRegisterConfirm(QuizCard? before, CardStatus after) =>
+    becameVerified(before?.status, after) ||
+    (after == CardStatus.verified && (before?.roomIds.isNotEmpty ?? false));
+
 /// 카드 [count]장을 만든 XP와 퀘스트("카드 3장 만들기")를 기록한다.
 /// 실패해도 카드 저장 흐름은 막지 않는다.
 Future<void> recordCardsCreated(WidgetRef ref, int count) async {
